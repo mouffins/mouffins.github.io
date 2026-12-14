@@ -1,0 +1,41 @@
+/* mobile.css — load AFTER style.css. Fixes the home-page card stack on phones (portrait + landscape). */
+
+/* "Art and Design / Computer Science / Education": wraps onto a new line instead of running off the card */
+.fields{display:flex;flex-wrap:wrap}
+.exp .fields span+span::before{content:none}
+.fields span:not(:last-child)::after{content:"/";margin:0 .55em;font-weight:400;opacity:.35}
+
+/* ---------- phones, portrait: cards + a taller photo, everything sized from the screen height ---------- */
+@media (max-width:800px) and (min-height:521px){
+  .istick{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:start;gap:12px;padding:60px 0 12px;--ph:clamp(130px,26svh,280px)}
+  .wins{--hh:36px;--ch:max(240px,calc(100svh - 60px - 12px - 12px - var(--ph) - var(--hh)*2));margin:0 auto}
+  .photos{height:var(--ph);width:min(100%,360px)}
+}
+
+/* ---------- phones, landscape (or any short window): cards left, photo right, all within the screen height ---------- */
+@media (max-height:520px){
+  .istick{grid-template-columns:minmax(0,1fr) auto;gap:18px;align-content:center;align-items:center;padding:50px 0 8px}
+  .wins{--hh:26px;--ch:max(170px,calc(100svh - 50px - 8px - var(--hh)*2));margin:0}
+  .photos{height:calc(100svh - 62px);width:calc((100svh - 62px)*.78)}
+  .course{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  .course li:nth-last-child(-n+2){border-bottom:0}
+}
+
+/* ---------- both: next cards show as thin bars only; text scales (--k, set by mobile.js) so it all fits ---------- */
+@media (max-width:800px),(max-height:520px){
+  .win{transition:transform .55s cubic-bezier(.2,.8,.2,1),clip-path .45s ease;clip-path:inset(0 0 calc(100% - var(--hh)) 0 round 24px)}
+  .win.on{clip-path:inset(-14px 0 -30px 0 round 24px)}
+  .win .wbody{visibility:hidden;transition:visibility 0s .45s}
+  .win.on .wbody{visibility:visible;transition-delay:0s}
+  .wbar{font-size:14px;padding:0 18px}
+  .wbody{font-size:calc(14px*var(--k,1));line-height:1.45;padding:2px calc(18px*var(--k,1)) calc(14px*var(--k,1))}
+  .wbody p{margin:0 0 .8em}
+  .big{font-size:calc(clamp(1.6rem,7vw,2.2rem)*var(--k,1))}
+  .mut{font-size:.87em}
+  .pill{font-size:.8em}
+  .crow{padding:.8em 0}
+  .exp h4{font-size:.8em;margin:1em 0 .35em}.exp h4:first-child{margin-top:.1em}
+  .fields{font-size:1.1em;line-height:1.3}
+  .xrow{padding:.55em 0}.xrow small{font-size:.87em}
+  .course{font-size:.93em}.course li{padding:.4em 0;line-height:1.25}
+}

@@ -177,3 +177,22 @@ body.leaving main{opacity:0;transition:opacity .25s ease}
 .course li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.1)}.course li:last-child{border-bottom:0}
 .course span{opacity:.5;font-variant-numeric:tabular-nums;white-space:nowrap}
 .xrow small{display:block;margin-top:2px;font-size:13px;font-weight:400;opacity:.65}.xrow>span{align-self:center;text-align:right}
+
+  a:link {
+    color: #000000;
+  }
+
+  /* Visited link */
+  a:visited {
+    color: #323232;
+  }
+
+  /* Mouse over link */
+  a:hover {
+    color: #1e1e1e;
+  }
+
+  /* Selected/clicked link */
+  a:active {
+    color: #232323;
+  }

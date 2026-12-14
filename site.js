@@ -17,6 +17,7 @@ const CATEGORIES=[
 ];
 /* href: where the item links — a page on this site ('objects/pocket-moon.html') or any URL (YouTube, Vimeo…). Use '#' for no link yet. */
 const ITEMS=[
+  {cat:'objects',title:'nature\'s curl',year:2026,hue:260,href:'works/natures-curl.html'},
   {cat:'objects',title:'afterimage',year:2026,hue:260,href:'works/afterimage.html'},
   {cat:'objects',title:'pocket-pod sofa',year:2026,hue:5,href:'works/pocket-pod-sofa.html'},
   {cat:'objects',title:'re:form',year:2026,hue:120,href:'works/re-form.html'}
@@ -125,7 +126,7 @@ if(page==='home'){
   const photos=[...ph.children],wins=[...document.querySelectorAll('.win')],sec=$('intro'),ST=52;
   let cur=-1;
   const layout=a=>{
-    const H=wins[0].offsetHeight;cur=a;
+    const H=wins[0].offsetHeight,ST=parseFloat(getComputedStyle(wins[0].parentNode).getPropertyValue('--hh'))||52;cur=a;
     wins.forEach((w,i)=>{
       const d=i-a;let y,z;
       if(d<0){y=i*ST;z=i+1}else if(d===0){y=a*ST;z=10}else{y=a*ST+H+(d-1)*ST;z=5-d}
