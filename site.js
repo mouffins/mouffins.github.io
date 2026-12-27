@@ -1,12 +1,12 @@
 (()=>{
 const $=id=>document.getElementById(id);
-/* ---------- SITE-WIDE SETTINGS: edit here once, every page updates (nav, footer, email) ---------- */
+/* ---------- SITE-WIDE SETTINGS: edit here once, every page updates (nav, email) ---------- */
 const email='shellyy [at] mit [dot] edu';
 const SITE={
   name:'mouffins',
   email,
   /* contact links, used by the Contact page AND the Contact window on the home page: [label, shown text, link] */
-  contacts:[['email.',email,'mailto:shellyy@mit.edu'],['linkedin.','Shelly Y.','https://www.linkedin.com/in/shelly-y/'],['youtube.','@mouffins','https://www.youtube.com/@mouffins']],
+  contacts:[['email.',email,'mailto:shellyy@mit.edu'],['linkedin.','Shelly Y.','https://www.linkedin.com/in/shelly-y/'],['youtube.','@mouffins','https://www.youtube.com/@mouffins'],['instagram.','@mouffins','https://www.instagram.com/mouffins/']],
   nav:[['works','works.','works.html'],['blog','blog.','blog.html'],['contact','contact.','contact.html']]  /* [id, label, file]. order = order in the top bar. The label is also the page's browser-tab title and big heading */
 };
 /* ---------- DATA (add videos / objects / graphic design here later) ---------- */
@@ -17,6 +17,7 @@ const CATEGORIES=[
 ];
 /* href: where the item links — a page on this site ('objects/pocket-moon.html') or any URL (YouTube, Vimeo…). Use '#' for no link yet. */
 const ITEMS=[
+  {cat:'objects',title:'sypher',year:2026,hue:260,href:'works/sypher.html'},
   {cat:'objects',title:'nature\'s curl',year:2026,hue:260,href:'works/natures-curl.html'},
   {cat:'objects',title:'afterimage',year:2026,hue:260,href:'works/afterimage.html'},
   {cat:'objects',title:'pocket-pod sofa',year:2026,hue:5,href:'works/pocket-pod-sofa.html'},
@@ -64,10 +65,10 @@ function fillGrid(el,list){
   if(!list.length)el.innerHTML='<p class="empty">Coming soon.</p>';
 }
 const page=document.body.dataset.page;
-/* nav + footer + email are written into every page from SITE above */
-{const nv=document.querySelector('nav')||document.body.insertBefore(document.createElement('nav'),document.body.firstChild),ft=document.querySelector('footer')||document.body.appendChild(document.createElement('footer'));
- if(nv)nv.innerHTML=`<a href="${BASE}index.html" data-r="home">${SITE.name}.</a><span>${SITE.nav.map(([id,label,href])=>`<a href="${BASE}${href}" data-r="${id}">${label}</a>`).join('')}</span>`;
- if(ft)ft.innerHTML=`<span>© ${new Date().getFullYear()} ${SITE.name}</span><span>${SITE.email}</span>`;
+/* nav + email are written into every page from SITE above */
+{const nv=document.querySelector('nav')||document.body.insertBefore(document.createElement('nav'),document.body.firstChild);
+ document.querySelector('footer')?.remove();
+ if(nv)nv.innerHTML=`<a href="${BASE}index.html" data-r="home" class="homebtn" aria-label="home"><img src="${BASE}favicon.svg" alt="" width="24" height="24"></a><span>${SITE.nav.map(([id,label,href])=>`<a href="${BASE}${href}" data-r="${id}">${label}</a>`).join('')}</span>`;
  const cur=SITE.nav.find(n=>n[0]===page);
  if(cur){document.title=cur[1];const h=document.querySelector('.bar h2'),v=document.querySelector('h1.vh');if(h)h.textContent=cur[1];if(v)v.textContent=cur[1]}
  document.querySelectorAll('[data-contacts]').forEach(el=>{const c=el.dataset.contacts?` class="${el.dataset.contacts}"`:'';el.innerHTML=SITE.contacts.map(([l,t,h])=>`<a${c} href="${h}"${/^https?:/.test(h)?' target="_blank" rel="noopener"':''}>${l}<span>${t}</span></a>`).join('')});}
@@ -117,41 +118,59 @@ if(page==='blog')$('posts').addEventListener('click',e=>{const a=e.target.closes
 addEventListener('pageshow',()=>document.body.classList.remove('leaving'));
 if(page==='blog'||page==='contact')document.querySelectorAll('.rows a').forEach((a,i)=>{a.classList.add('fx');a.style.transitionDelay=i*90+'ms';io.observe(a)});
 
-/* Photos of you: add { src:'img/me-1.webp', alt:'...' } entries (portrait, ~900px wide). Without src a placeholder shows. */
+/* Photos of you: pinned on the right of the home page, shown as a carousel. As you scroll down the centre photo moves on; the ones at the sides are smaller and fainter.
+   A missing file is simply skipped. PER = how many px of scrolling it takes to move on by one photo (bigger = slower). */
 const PHOTOS=[{src:'img/mouffins/self.webp'},{src:'img/mouffins/self-2.webp'},{src:'img/mouffins/self-3.webp'},{src:'img/mouffins/self-4.webp'}];
 if(page==='home'){
-  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-  const ph=$('photos');
-  ph.innerHTML=PHOTOS.map((p,i)=>`<div class="photo">${p.src?`<img src="${p.src}" alt="${p.alt||'Portrait of mouffins'}" ${i?'loading="lazy" ':''}decoding="async">`:thumb(p.hue,i+40)+`<span>photo ${i+1} — replace me</span>`}</div>`).join('');
-  const photos=[...ph.children],wins=[...document.querySelectorAll('.win')],sec=$('intro'),ST=52;
-  let cur=-1;
-  const layout=a=>{
-    const H=wins[0].offsetHeight,ST=parseFloat(getComputedStyle(wins[0].parentNode).getPropertyValue('--hh'))||52;cur=a;
-    wins.forEach((w,i)=>{
-      const d=i-a;let y,z;
-      if(d<0){y=i*ST;z=i+1}else if(d===0){y=a*ST;z=10}else{y=a*ST+H+(d-1)*ST;z=5-d}
-      w.style.transform=`translateY(${y}px)`;w.style.zIndex=z;w.classList.toggle('on',d===0);
-    });
-  };
-  wins.forEach((w,i)=>w.querySelector('.wbar').onclick=()=>{
-    const total=sec.offsetHeight-innerHeight;
-    scrollTo({top:sec.getBoundingClientRect().top+scrollY+total*(i+.5)/3,behavior:'smooth'});
-  });
-  let IP=null,tg=0,lp=false;
+  const gal=$('gal'),pin=$('pin'),trk=$('photos'),vp=trk.parentNode,hx=document.querySelector('.hx'),PER=520;
+  trk.innerHTML=PHOTOS.map((p,i)=>`<figure class="shot"><img src="${p.src}" alt="${p.alt||'Portrait of mouffins'}" ${i?'loading="lazy" ':''}decoding="async"></figure>`).join('');
+  let W=260;
+  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
   const tick=()=>{
-    const r=sec.getBoundingClientRect();tg=clamp(-r.top/(r.height-innerHeight),0,1);
-    if(IP===null)IP=tg;IP+=(tg-IP)*.18;if(Math.abs(tg-IP)<.0004)IP=tg;
-    const p=IP,a=Math.min(2,Math.floor(p*3));if(a!==cur)layout(a);
-    const f=p*(photos.length-1);
-    photos.forEach((el,i)=>{
-      const l=clamp(f-i,0,1),depth=clamp(i-f,0,3);
-      el.style.zIndex=photos.length-i;el.style.opacity=l>=1?0:1;
-      el.style.transform=`translate(${l*130}%,${depth*14}px) rotate(${l*12}deg) scale(${1-depth*.045})`;
+    const items=[...trk.children],N=items.length,total=gal.offsetHeight-pin.offsetHeight,top=parseFloat(getComputedStyle(pin).top)||0;
+    const p=total>0?cl((top-gal.getBoundingClientRect().top)/total,0,1):0,f=p*Math.max(0,N-1);
+    items.forEach((el,i)=>{
+      const d=i-f,a=Math.abs(d);
+      const s=1-.3*Math.min(a,1)-(a>1?.08*Math.min(a-1,1):0);            /* centre = full size, neighbours smaller */
+      const o=a<=1?1-.45*a:Math.max(0,.55-.5*(a-1));                      /* ...and fainter */
+      el.style.transform=`translate(-50%,-50%) translateX(${(d*(.85*W+14)).toFixed(1)}px) scale(${s.toFixed(3)})`;
+      el.style.opacity=o.toFixed(3);el.style.zIndex=100-Math.round(a*10);
+      el.style.filter=a>.05?`blur(${Math.min(a,1.2).toFixed(2)}px)`:'none';  /* only a hint of blur */
     });
   };
-  const kick=()=>{if(lp)return;lp=true;const s=()=>{tick();if(IP!==tg)requestAnimationFrame(s);else lp=false};requestAnimationFrame(s)};
-  addEventListener('scroll',kick,{passive:true});
-  addEventListener('resize',()=>{layout(cur<0?0:cur);IP=null;tick()});
-  layout(0);tick();
+  const LINE=.71;   /* where the shared line sits, as a share of screen height: smaller = higher */
+  const layout=()=>{
+    const N=trk.children.length,narrow=matchMedia('(max-width:800px)').matches;
+    const left=document.querySelector('.hbottom'),top=document.querySelector('.htop'),links=left.querySelector('[data-contacts]'),
+      mark=links.firstElementChild,sec=hx.querySelector('.xsec');
+    left.style.marginTop=links.style.height=hx.style.height='';   /* measure everything at its natural size first */
+    const offset=(el,parent)=>el.getBoundingClientRect().top-parent.getBoundingClientRect().top;
+    const inHx=offset(sec,hx),inLeft=mark?offset(mark,left):0;
+    if(narrow){
+      const free=pin.clientHeight-hx.offsetHeight-38;
+      W=Math.round(cl(Math.min(vp.clientWidth*.6,free/1.25),110,440));
+    }else{
+      const aboutEnd=offset(top,top.parentNode)+top.offsetHeight;
+      const highest=aboutEnd+12+inLeft;                       /* must clear the about text */
+      const lowest=innerHeight-12-(hx.offsetHeight-inHx);      /* experience must still fit on screen */
+      const target=Math.min(Math.max(innerHeight*LINE,highest),lowest);
+      W=Math.round(cl(Math.min(vp.clientWidth*.55,(target-90-18-inHx)/1.25),120,440));
+    }
+    vp.style.setProperty('--w',W+'px');
+    if(!narrow){
+      const line=90+offset(sec,pin),end=innerHeight-24;
+      const aboutEnd=offset(top,top.parentNode)+top.offsetHeight;
+      left.style.marginTop=Math.max(12,line-aboutEnd-inLeft)+'px';   /* line under "contact." = line under "selected experience." */
+      links.style.height=Math.max(0,end-line)+'px';                  /* contact rows stretch to the bottom... */
+      hx.style.height=Math.max(hx.offsetHeight,end-90-offset(hx,pin))+'px';   /* ...and so does the experience section */
+    }
+    gal.style.height=(pin.offsetHeight+Math.max(0,N-1)*PER)+'px';
+    tick();
+  };
+  trk.querySelectorAll('img').forEach(im=>{im.onerror=()=>{im.closest('figure').remove();layout()}});
+  let tk=false;
+  addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{tick();tk=false})}},{passive:true});
+  addEventListener('resize',layout);addEventListener('load',layout);if(document.fonts)document.fonts.ready.then(layout);
+  layout();
 }
 })();

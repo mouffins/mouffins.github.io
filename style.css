@@ -196,3 +196,11 @@ body.leaving main{opacity:0;transition:opacity .25s ease}
   a:active {
     color: #232323;
   }
+/* nav: the black hero is gone, so the blend trick isn't needed. Links stay readable on white (the global a:link colour used to make them invisible) */
+nav{mix-blend-mode:normal;background:var(--bg)}
+nav a:link,nav a:visited,nav a:hover,nav a:active{color:var(--ink)}
+
+/* nav: home icon instead of the word */
+nav a.homebtn{display:inline-flex;align-items:center;margin:0}
+nav a.homebtn svg{display:block}
+nav a.homebtn[aria-current="true"]{text-decoration:none}

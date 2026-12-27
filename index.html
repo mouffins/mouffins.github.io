@@ -9,30 +9,44 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wght@700;900&display=swap">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="home.css">
 </head>
-<body data-page="home" data-word="mouffins." data-sub="Art and Design | Computer Science | Education">
-<section id="hero"><div class="stick" id="stick">
-  <div class="title-wrap" id="tw"><h1 id="title" aria-label="mouffins.">mouffins.</h1></div>
-  <svg id="scribbles" aria-hidden="true"></svg>
-  <div class="sub" id="sub">Art and Design | Computer Science | Education</div><div class="hint" id="hint">Scroll<i></i></div>
-</div></section>
-<main id="page">
-<section id="intro"><div class="istick">
- <div class="wins" id="wins">
-  <article class="win" style="--c:#f6e7c8"><button class="wbar" type="button"><span>about.</span><em>01</em></button>
-   <div class="wbody"><p class="big">hi, I'm Shelly!</p><p>I am a sophomore at MIT studying Art and Design along with Computer Science. I have also been interested in education ever since high school, especially with providing access to underrepresented communities and creating a more thoughtful generation ahead. As for hobbies, I enjoy producing videos, crocheting, and traveling.</p><p class="mut">rhino · grasshopper · cad · prototyping · python · video production · project management · leadership · teaching & mentoring</p></div></article>
-  <article class="win" style="--c:#eac3ba"><button class="wbar" type="button"><span>selected experience.</span><em>02</em></button>
-   <div class="wbody exp"><h4>fields</h4><p class="fields"><span>Art and Design</span><span>Computer Science</span><span>Education</span></p><h4>research</h4><div class="xrow"><div><b>Tailored Materiality</b><small>working under Mariana Popescu</small></div><span>UROP</span></div><h4>relevant coursework</h4><ul class="course"><li>Objects and Interaction<span>4.031</span></li><li>Design Through Computation and Making<span>4.500</span></li><li>Introduction to Education<span>11.124</span></li><li>Fundamentals of Programming<span>6.1010</span></li><li>Introduction to Algorithms<span>6.1210</span></li><li>Introduction to Machine Learning<span>6.3900</span></li></ul></div></article>
- <article class="win" style="--c:#eadcf2"><button class="wbar" type="button"><span>contact.</span><em>03</em></button>
-   <div class="wbody"><span class="pill">leave a message!</span><div data-contacts="crow"></div></div></article>
+<body data-page="home">
+<main id="page" class="home">
+ <!-- LEFT: fixed, never scrolls. Top: who. Bottom (hugs the bottom of the screen): contact -->
+ <aside class="hl">
+  <div class="htop">
+   <h1 class="htitle">mouffins.</h1>
+   <p class="hsub">Art and Design @ MIT</p>
+   <h4>about.</h4>
+   <p>hi, I'm Shelly! I'm interested in play, interaction, and human-centered design, and I love making things look good, whether that's an object or a YouTube video.</p>
+   <p>Additionally, education has mattered to me since high school, especially expanding access for underrepresented communities. I like exploring in general: I've taught in Rwanda, vlogged my travels around Europe, and will try just about anything new, particularly if it involves making something.</p>
+   <p>You'll probably catch me working on a random project in a makerspace, or editing on my next video in a café around Boston or Cambridge (perhaps I mean the UK, too 😉). I love hearing about new projects, so reach out if you'd like to collaborate or hear what I'm up to!</p>
   </div>
- <div class="photos" id="photos" aria-label="Photos of mouffins"></div>
-</div></section>
-<div class="bar"><h2>recent.</h2><a href="works.html">all works →</a></div><div class="grid" id="grid"></div>
+  <div class="hbottom">
+   <h4>contact.</h4>
+   <div data-contacts="crow"></div>
+  </div>
+ </aside>
+ <!-- RIGHT: photos slide sideways as you scroll down (pinned), selected experience stays under them; then recent works -->
+ <div class="hr">
+  <div class="hgal" id="gal">
+   <div class="pin" id="pin">
+    <div class="vp"><div class="gtrack" id="photos" aria-label="Photos of mouffins"></div></div>
+    <aside class="hx">
+     <h3>selected experience.</h3>
+     <div class="xsec"><h4>fields</h4><p class="fields"><span>Art and Design</span><span>Computer Science</span><span>Education</span></p></div>
+     <div class="xsec"><h4>research</h4><div class="research"><div><b><a class="sublink" href="https://tailoredmateriality.com/research/guided-growth/" target="_blank" rel="noopener">Tailored Materiality</a></b><small>working under Mariana Popescu</small></div><span>UROP</span></div></div>
+     <div class="xsec"><h4>coursework</h4><ul class="course"><li>Objects and Interaction<span>4.031</span></li><li>Design Through Computation and Making<span>4.500</span></li><li>Introduction to Education<span>11.124</span></li><li>Fundamentals of Programming<span>6.1010</span></li><li>Introduction to Algorithms<span>6.1210</span></li><li>Introduction to Machine Learning<span>6.3900</span></li></ul></div>
+    </aside>
+   </div>
+  </div>
+  <section class="hrecent">
+   <div class="bar"><h2>recent.</h2><a href="works.html">all works →</a></div>
+   <div class="grid" id="grid"></div>
+  </section>
+ </div>
 </main>
-<script src="hero.js" defer></script>
 <script src="site.js" defer></script>
-<script src="mobile.js" defer></script>
 </body>
 </html>
